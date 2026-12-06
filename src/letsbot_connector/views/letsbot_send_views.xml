@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="letsbot_send_wizard_view_form" model="ir.ui.view">
+        <field name="name">letsbot.send.wizard.form</field>
+        <field name="model">letsbot.send.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Send WhatsApp (LetsBot)">
+                <field name="run_key" invisible="1"/>
+                <field name="res_model" invisible="1"/>
+                <field name="res_ids_json" invisible="1"/>
+                <field name="send_enabled" invisible="1"/>
+                <field name="connection_error" invisible="1"/>
+                <field name="show_channel" invisible="1"/>
+                <field name="has_reports" invisible="1"/>
+                <field name="can_send" invisible="1"/>
+                <field name="template_header" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not warning">
+                    <field name="warning" readonly="1" nolabel="1"/>
+                </div>
+                <group>
+                    <group>
+                        <field name="template_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="language_id" options="{'no_create': True, 'no_open': True}"
+                               invisible="not template_id"/>
+                        <field name="channel_id" options="{'no_create': True, 'no_open': True}"
+                               invisible="not show_channel"/>
+                        <field name="attach_pdf" invisible="not has_reports"/>
+                        <field name="report_id" options="{'no_create': True, 'no_open': True}"
+                               invisible="not attach_pdf" required="attach_pdf"/>
+                    </group>
+                    <group>
+                        <field name="record_count" string="Documents"/>
+                        <field name="recipient_preview" readonly="1"/>
+                    </group>
+                </group>
+                <field name="variable_ids" invisible="not variable_ids" nolabel="1">
+                    <@@LIST@@ editable="bottom" create="false" delete="false">
+                        <field name="token" readonly="1" force_save="1"/>
+                        <field name="source"/>
+                        <field name="value_preview"/>
+                    </@@LIST@@>
+                </field>
+                <group invisible="not body_preview">
+                    <field name="body_preview" readonly="1"/>
+                </group>
+                <footer>
+                    <button name="action_send" type="object" string="Send" class="btn-primary" icon="fa-whatsapp"
+                            invisible="not can_send" data-hotkey="q"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

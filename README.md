@@ -24,6 +24,12 @@ SUBMISSION.md                 ← Apps Store checklist
   `_inherit = "mail.thread"` create/write/unlink hook, then delivered by `ir.cron` after commit. Each delivery is signed with
   `X-LetsBot-Signature: t=…,v1=HMAC-SHA256(secret, "t.body")` and retried with backoff (8 attempts over about 1.9 days). 410 marks the connection revoked.
 - **Contact smart button**: *WhatsApp (LetsBot)* opens the conversation URL template that LetsBot sent at pairing.
+- **Send WhatsApp from Odoo** (1.1.0, contract §D): `letsbot.api._letsbot_call(action, data)` is the signed client
+  (`POST <webhook_url>/api`, typed `LetsbotApiError`, 60 s cache for `templates.list`/`account.info`). On top of it:
+  the *Send WhatsApp (LetsBot)* wizard (bound to every supported model that is installed, refreshed on registry load,
+  settings save and by cron), the server action type `letsbot_whatsapp` for automation rules,
+  `mail.thread.letsbot_send_whatsapp()` for code, and the `letsbot.message.log` outbox/log (cron sends queued rows
+  after commit, retries 5xx/timeouts with the same idempotency key, refreshes delivery status every 30 min).
 
 Version differences: the Python code is identical across series. The API-key expiry column (17 has none) and the `res.users`
 group field (`groups_id` vs 19's `group_ids`) are detected at runtime. The XML differs only in `tree`/`list` and the cron's
@@ -37,6 +43,8 @@ python3 build.py --check               # CI: rendered trees up to date?
 scripts/test_in_docker.sh 18           # module only (deps: base_setup, mail)
 scripts/test_in_docker.sh 18 full      # + sale_management, account, stock, crm (business-model tests)
 scripts/e2e_live.sh 18                 # live: real Odoo HTTP + cron ⇄ scripts/fake_letsbot.py (pair, webhook, disconnect)
+scripts/e2e_send.sh 18                 # live: pair, module API, wizard send with a real PDF, server action + cron, status
+LB_TEST_DB=my_db scripts/test_in_docker.sh 18   # own database name (parallel runs)
 ```
 `scripts/fake_letsbot.py` is a ~150-line stdlib reference of the LetsBot side of LETSBOT-CONTRACT.md (handoff,
 landing + JSON-RPC confirm, signature verification, 410 for unknown tokens). The Laravel implementation should mirror it.
@@ -45,8 +53,8 @@ The script uses the `dev_default` docker network and the `db` service from `pack
 `docker exec dev-db-1 dropdb -U odoo letsbot_mod_test18`.
 
 Tests (`src/letsbot_connector/tests/`): `test_webhook_signature`, `test_queue_retry`, `test_pairing`,
-`test_pairing_rpc` (HttpCase: real `/jsonrpc` with the handed-off key, plus `/json/2` on 19) and `test_business_models`
-(skipped when the apps aren't installed).
+`test_pairing_rpc` (HttpCase: real `/jsonrpc` with the handed-off key, plus `/json/2` on 19), `test_business_models`
+(skipped when the apps aren't installed), `test_api_client`, `test_send_wizard` and `test_server_action`.
 
 Translations: `i18n/letsbot_connector.pot` is exported from a real install
 (`odoo -d <db> --i18n-export=letsbot_connector.pot --modules=letsbot_connector`). `ar.po`, `es.po` and `pt.po` are

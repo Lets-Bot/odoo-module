@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_server_action_form_letsbot" model="ir.ui.view">
+        <field name="name">ir.actions.server.form.letsbot</field>
+        <field name="model">ir.actions.server</field>
+        <field name="inherit_id" ref="base.view_server_action_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group name="letsbot_whatsapp" invisible="state != 'letsbot_whatsapp'">
+                    <group>
+                        <field name="letsbot_template_slug" placeholder="e.g. order_ready"
+                               required="state == 'letsbot_whatsapp'"/>
+                        <field name="letsbot_language" placeholder="e.g. ar (empty = recipient's language)"/>
+                        <field name="letsbot_report_id" options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="letsbot_variables" widget="code" options="{'mode': 'javascript'}"
+                               placeholder='{"CUSTOMER_NAME": "partner_id.name", "ORDER_NUMBER": "name"}'/>
+                    </group>
+                    <div class="text-muted" colspan="2">
+                        The message is queued with the record and sent by LetsBot right after the transaction is
+                        saved. Results are listed in Settings → Technical → WhatsApp Messages (LetsBot) and in
+                        the chatter of the record.
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
