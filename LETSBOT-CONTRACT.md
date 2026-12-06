@@ -220,3 +220,97 @@ queued something, so latency is usually under a few seconds when the Odoo cron w
    (rule above). Answer 410 for unknown or disconnected tokens. Keep accepting the unsigned base_automation payload only
    for connections without a secret (the manual-key wizard path).
 4. Disconnect in LetsBot: call `letsbot_disconnect`, then delete the key.
+
+---
+
+## D. Module API: Odoo → LetsBot actions (protocol v1, connector ≥ 1.1.0)
+
+The module calls LetsBot **synchronously** to send WhatsApp messages and read what it needs. There are no new credentials:
+it uses the paired `webhook_url` and `webhook_secret` from §B/§C. Only `module`-mode connections qualify.
+
+### Request
+
+```
+POST <webhook_url>/api            e.g. https://letsbot.net/odoo-webhook/<tenantKey>.<40hex>/api
+Content-Type: application/json
+X-LetsBot-Signature: t=<unix>,v1=<hex HMAC-SHA256(webhook_secret, "<t>." + raw body)>   (same as §C)
+X-LetsBot-Action: <action>
+```
+```json
+{"protocol": 1, "action": "message.send", "request_id": "<uuid4>",
+ "odoo_user": {"id": 2, "name": "Mitchell Admin", "login": "admin"},
+ "company": {"id": 1, "name": "Acme", "country_code": "SA"},
+ "data": { … per action … }}
+```
+The body is capped at **12 MB** (PDF in base64). The timeout on the Odoo side is 30 s.
+
+### Response (always JSON)
+
+`{"ok": true, "data": {…}}` or `{"ok": false, "error": {"code": "<code>", "message": "<human, English>"}}`
+
+| HTTP | when |
+|---|---|
+| 200 | ok, and also `message.send` with `status` = `skipped`/`failed` (a business outcome, not a transport error) |
+| 401 `bad_signature` | signature missing, wrong or stale |
+| 403 `unavailable` | workspace hibernated or not entitled |
+| 403 `send_disabled` | merchant switch «Send from Odoo» is off in LetsBot (`message.send` only; read actions still work) |
+| 410 `gone` | unknown/rotated token, connection not in module mode, or disconnected |
+| 413 `too_large` | body over the cap |
+| 422 `<validation code>` | `invalid_request`, `unknown_action`, `template_not_found`, `invalid_phone`, `document_invalid`, `document_too_large`, `invalid_channel` |
+| 429 `rate_limited` | per-minute or per-day cap reached (`odoo.module_api.per_minute`, `per_day`) |
+
+### Actions
+
+**`account.info`** (`data: {}`)
+```json
+{"enabled": false, "workspace": "Acme Store", "inbox_url": "https://acme.letsbot.net/livechat",
+ "numbers": [{"id": 3, "label": "Sales", "phone": "+966500000001", "official": true, "default": true}],
+ "limits": {"per_minute": 30, "per_day": 1000, "max_document_bytes": 8388608, "max_batch": 50}}
+```
+
+**`templates.list`** (`data: {}`) returns the workspace's **custom templates** (module `custom`, created in LetsBot →
+Notification templates → Custom), plus the Odoo automation templates (module `odoo`):
+```json
+{"templates": [{"slug": "order_ready", "name": "Order ready", "module": "custom",
+  "languages": ["ar", "en"], "tokens": ["CUSTOMER_NAME", "ORDER_NUMBER"],
+  "header": "none|document|image|video", "body": {"ar": "…{{CUSTOMER_NAME}}…", "en": "…"},
+  "category": "UTILITY|MARKETING|AUTHENTICATION|null",
+  "status": "ready|approved|pending|rejected|inactive|draft", "sendable": true}]}
+```
+`sendable` means the template is active and, when the workspace has an official WhatsApp number, Meta-approved.
+
+**`message.send`**
+```json
+{"template": "order_ready", "language": "ar",
+ "phone": "+966 50 123 4567", "country_code": "SA",
+ "partner": {"id": 7, "name": "Reem"},
+ "variables": {"CUSTOMER_NAME": "Reem", "ORDER_NUMBER": "S00042"},
+ "document": {"filename": "S00042.pdf", "content_base64": "JVBERi0…"},
+ "channel_id": null,
+ "record": {"model": "sale.order", "id": 42, "name": "S00042"},
+ "idempotency_key": "sale.order:42:order_ready:<uuid4>"}
+```
+- `phone` is free-form. LetsBot normalises it with the company `country_code`.
+- `document` is optional. Use either `content_base64` (must start with `%PDF-`, ≤ 8 MB decoded) or an https `url`. LetsBot
+  re-hosts it privately and fills the template's DOCUMENT header (official numbers), or sends it as a file (QR numbers).
+- `idempotency_key` is required, ≤ 120 chars. The same key within 24 h returns the first result and does not send again.
+- The send uses LetsBot's normal template pipeline: Meta approval, the 24 h window, the merchant's do-not-message list,
+  number routing and the chat history.
+
+Response `data`:
+```json
+{"status": "sent|skipped|failed", "reason": null, "message_id": 118, "log_id": 5531, "phone": "+966501234567"}
+```
+`reason` codes: `template_not_ready`, `no_channel`, `host_skipped`, `blocked_recipient`, `outside_window`,
+`gateway_unavailable`, `send_error`.
+
+**`message.status`** (`data: {"ids": [118, 119]}`, max 100) reports the latest delivery state LetsBot knows:
+```json
+{"messages": [{"id": 118, "status": "sent|delivered|read|failed|skipped|queued", "reason": null, "updated_at": "2026-12-06T12:00:00Z"}]}
+```
+
+### Rules for module code
+- Call only from a user action, a server action or a cron. Never call it inside `create`/`write` overrides.
+- Read the result and show `error.message` to the user. Never retry a `4xx` automatically; `5xx` and timeouts may be
+  retried with the **same** `idempotency_key`.
+- OTP and other features (e.g. card `t_322cd46e`) reuse `letsbot.api._letsbot_call(action, data)` instead of a new endpoint.
