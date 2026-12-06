@@ -11,5 +11,7 @@ from . import letsbot_send_service
 from . import ir_actions_server
 from . import mail_thread_send
 from . import res_config_settings_send
+from . import letsbot_auto_send
+from . import res_config_settings_auto
 from . import letsbot_otp
 from . import res_users
