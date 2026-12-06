@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 16.0 only (build.py overlay): pre-17 settings layout (o_setting_box) and attrs="{...}" modifiers. -->
+<odoo>
+    <record id="res_config_settings_view_form_auto" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.letsbot.auto</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="letsbot_connector.res_config_settings_view_form_send"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='letsbot_send']" position="after">
+                <div class="col-12 col-lg-6 o_setting_box" id="letsbot_pos_receipt"
+                     attrs="{'invisible': [('letsbot_status', '!=', 'connected')]}">
+                    <div class="o_setting_left_pane">
+                        <field name="letsbot_pos_receipt"/>
+                        <field name="letsbot_pos_installed" invisible="1"/>
+                    </div>
+                    <div class="o_setting_right_pane">
+                        <label for="letsbot_pos_receipt"/>
+                        <div class="text-muted">Point of Sale: paid orders with a customer phone get your WhatsApp template a few minutes after payment. The PoS is never slowed down.</div>
+                        <div class="text-muted mt4" attrs="{'invisible': [('letsbot_pos_installed', '=', True)]}">
+                            Install the Point of Sale app to use it.
+                        </div>
+                        <div class="mt8" attrs="{'invisible': [('letsbot_pos_receipt', '=', False)]}">
+                            <div class="row">
+                                <label for="letsbot_pos_receipt_template" class="col-lg-4 o_light_label"/>
+                                <field name="letsbot_pos_receipt_template" class="col-lg-8" placeholder="e.g. pos_receipt"
+                                       attrs="{'required': [('letsbot_pos_receipt', '=', True)]}"/>
+                            </div>
+                            <div><field name="letsbot_pos_receipt_pdf" class="oe_inline"/> <label for="letsbot_pos_receipt_pdf"/></div>
+                            <div class="text-muted mt4">
+                                Once per order, only for orders paid after you turn this on. Needs Send from Odoo on in LetsBot.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6 o_setting_box" id="letsbot_appointment_reminder"
+                     attrs="{'invisible': [('letsbot_status', '!=', 'connected')]}">
+                    <div class="o_setting_left_pane">
+                        <field name="letsbot_appointment_reminder"/>
+                        <field name="letsbot_calendar_installed" invisible="1"/>
+                    </div>
+                    <div class="o_setting_right_pane">
+                        <label for="letsbot_appointment_reminder"/>
+                        <div class="text-muted">Calendar: customer attendees with a phone get your WhatsApp template before the appointment.</div>
+                        <div class="text-muted mt4" attrs="{'invisible': [('letsbot_calendar_installed', '=', True)]}">
+                            Install the Calendar app to use it.
+                        </div>
+                        <div class="mt8" attrs="{'invisible': [('letsbot_appointment_reminder', '=', False)]}">
+                            <div class="row">
+                                <label for="letsbot_appointment_template" class="col-lg-4 o_light_label"/>
+                                <field name="letsbot_appointment_template" class="col-lg-8" placeholder="e.g. appointment_reminder"
+                                       attrs="{'required': [('letsbot_appointment_reminder', '=', True)]}"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="letsbot_appointment_hours" class="col-lg-4 o_light_label"/>
+                                <field name="letsbot_appointment_hours" class="col-lg-8"/>
+                            </div>
+                            <div class="text-muted mt4">
+                                Once per appointment and attendee. Cancelled, declined and past appointments are skipped.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

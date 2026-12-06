@@ -35,6 +35,11 @@ SUBMISSION.md                 ← Apps Store checklist
   (`/web/login/letsbot-otp`, same partial session as `auth_totp`; never replaces another 2FA). Sign-up = phone field +
   code step, in the auto-installed bridge `letsbot_connector_signup` (depends on `auth_signup`). OFF by default on both
   sides; fail closed unless the admin allows password-only when WhatsApp is unreachable.
+- **Automatic PoS receipts and appointment reminders** (1.3.0): `letsbot.auto.send` (cron every 2 min) queues
+  `letsbot.message.log` rows (origin `pos_receipt` / `appointment`) for paid `pos.order`s with a customer phone (optional
+  receipt PDF `action_report_letsbot_pos_receipt`) and for `calendar.event` customer attendees N hours before the start.
+  OFF by default; nothing older than the switch's `*_enabled_at`; one per order / per event+attendee+start time;
+  `point_of_sale` and `calendar` are not dependencies (skipped when not installed).
 - **16.0 series**: rendered from the same source with `_series/16.0/` overlays (pre-17 settings layout, `attrs`).
 
 Version differences: the Python code is identical across series. The API-key expiry column (17 has none) and the `res.users`

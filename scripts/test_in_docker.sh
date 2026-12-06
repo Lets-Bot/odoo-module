@@ -4,7 +4,7 @@
 # postgres (packages/odoo/dev, service "db"). Never touches existing DBs.
 #
 #   scripts/test_in_docker.sh 18            # module only (base_setup + mail)
-#   scripts/test_in_docker.sh 18 full       # + sale_management, account, stock, crm
+#   scripts/test_in_docker.sh 18 full       # + sale_management, account, stock, crm, point_of_sale, calendar
 #   LB_TEST_DB=my_db scripts/test_in_docker.sh 18   # custom database name
 set -euo pipefail
 MAJOR="${1:?usage: $0 <17|18|19> [full]}"
@@ -15,7 +15,7 @@ DB="letsbot_mod_test${MAJOR}${MODE/min/}"
 DB="${DB/full/_full}"
 DB="${LB_TEST_DB:-$DB}"   # override to keep parallel runs apart
 INSTALL="letsbot_connector"
-[ "$MODE" = "full" ] && INSTALL="sale_management,account,stock,crm,letsbot_connector"
+[ "$MODE" = "full" ] && INSTALL="sale_management,account,stock,crm,point_of_sale,calendar,letsbot_connector"
 [ -n "${SKIP_BUILD:-}" ] || python3 "$HERE/build.py" >/dev/null
 docker run --rm --network "$NETWORK" \
   -e HOST=db -e USER=odoo -e PASSWORD=odoo \
