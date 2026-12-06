@@ -12,7 +12,6 @@ import base64
 import json
 import logging
 import re
-import time
 import uuid
 from datetime import date, datetime, timedelta
 from hashlib import sha1
@@ -20,7 +19,7 @@ from hashlib import sha1
 from markupsafe import Markup
 
 from odoo import _, api, fields, models, tools
-from odoo.tools.safe_eval import safe_eval
+from odoo.tools.safe_eval import safe_eval, time as safe_time  # raw modules are refused by safe_eval
 
 from .letsbot_api import LetsbotApiError
 from .letsbot_message_log import RETRY_MINUTES, SEND_ATTEMPTS
@@ -290,7 +289,7 @@ class LetsbotSendService(models.AbstractModel):
         name = ""
         if report.print_report_name:
             try:
-                name = safe_eval(report.print_report_name, {"object": record, "time": time})
+                name = safe_eval(report.print_report_name, {"object": record, "time": safe_time})
             except Exception:  # noqa: BLE001
                 name = ""
         name = re.sub(r"[\\/:*?\"<>|]+", "_", name or record.display_name or "document").strip() or "document"

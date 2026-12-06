@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_auto" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.letsbot.auto</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="letsbot_connector.res_config_settings_view_form_send"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='letsbot_send']" position="after">
+                <setting id="letsbot_pos_receipt" string="Send the receipt by WhatsApp after payment"
+                         help="Point of Sale: paid orders with a customer phone get your WhatsApp template a few minutes after payment. The PoS is never slowed down."
+                         invisible="letsbot_status != 'connected'">
+                    <field name="letsbot_pos_receipt"/>
+                    <field name="letsbot_pos_installed" invisible="1"/>
+                    <div class="text-muted mt4" invisible="letsbot_pos_installed">
+                        Install the Point of Sale app to use it.
+                    </div>
+                    <div class="mt8" invisible="not letsbot_pos_receipt">
+                        <div class="row">
+                            <label for="letsbot_pos_receipt_template" class="col-lg-4 o_light_label"/>
+                            <field name="letsbot_pos_receipt_template" class="col-lg-8" placeholder="e.g. pos_receipt"
+                                   required="letsbot_pos_receipt"/>
+                        </div>
+                        <div><field name="letsbot_pos_receipt_pdf" class="oe_inline"/> <label for="letsbot_pos_receipt_pdf"/></div>
+                        <div class="text-muted mt4">
+                            Once per order, only for orders paid after you turn this on. Needs Send from Odoo on in LetsBot.
+                        </div>
+                    </div>
+                </setting>
+                <setting id="letsbot_appointment_reminder" string="Appointment reminders by WhatsApp"
+                         help="Calendar: customer attendees with a phone get your WhatsApp template before the appointment."
+                         invisible="letsbot_status != 'connected'">
+                    <field name="letsbot_appointment_reminder"/>
+                    <field name="letsbot_calendar_installed" invisible="1"/>
+                    <div class="text-muted mt4" invisible="letsbot_calendar_installed">
+                        Install the Calendar app to use it.
+                    </div>
+                    <div class="mt8" invisible="not letsbot_appointment_reminder">
+                        <div class="row">
+                            <label for="letsbot_appointment_template" class="col-lg-4 o_light_label"/>
+                            <field name="letsbot_appointment_template" class="col-lg-8" placeholder="e.g. appointment_reminder"
+                                   required="letsbot_appointment_reminder"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="letsbot_appointment_hours" class="col-lg-4 o_light_label"/>
+                            <field name="letsbot_appointment_hours" class="col-lg-8"/>
+                        </div>
+                        <div class="text-muted mt4">
+                            Once per appointment and attendee. Cancelled, declined and past appointments are skipped.
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>
