@@ -1,2 +1,8 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_letsbot_webhook_event_system,letsbot.webhook.event system,model_letsbot_webhook_event,base.group_system,1,1,0,1
+access_letsbot_message_log_user,letsbot.message.log user,model_letsbot_message_log,base.group_user,1,0,0,0
+access_letsbot_message_log_system,letsbot.message.log system,model_letsbot_message_log,base.group_system,1,1,1,1
+access_letsbot_send_wizard_user,letsbot.send.wizard user,model_letsbot_send_wizard,base.group_user,1,1,1,1
+access_letsbot_send_wizard_template_user,letsbot.send.wizard.template user,model_letsbot_send_wizard_template,base.group_user,1,1,1,1
+access_letsbot_send_wizard_choice_user,letsbot.send.wizard.choice user,model_letsbot_send_wizard_choice,base.group_user,1,1,1,1
+access_letsbot_send_wizard_variable_user,letsbot.send.wizard.variable user,model_letsbot_send_wizard_variable,base.group_user,1,1,1,1
