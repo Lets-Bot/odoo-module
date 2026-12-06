@@ -19,6 +19,17 @@ Features
   Unsent duplicates for the same record are collapsed.
 * **WhatsApp (LetsBot)** button on contacts, opening the conversation in LetsBot.
 * **Disconnect** revokes the API key, archives the dedicated user and stops all notifications.
+* **Send WhatsApp from any record** (1.1): *Action > Send WhatsApp (LetsBot)* on contacts, sales orders,
+  invoices, deliveries, CRM leads, purchase orders, PoS orders, helpdesk tickets, project tasks, calendar
+  events and employees (for the apps that are installed). Pick a LetsBot template, check the variables
+  (filled from the record by default), optionally attach the record's PDF report, and send to up to 50
+  records at once. Requires *Send from Odoo* to be turned on in LetsBot.
+* **Automation rules**: server action type *Send WhatsApp (LetsBot)* (template, language, variables as JSON,
+  optional PDF). Messages are queued in the transaction and sent by a scheduled action after commit, so
+  a LetsBot error never rolls back the business operation. From code:
+  ``record.letsbot_send_whatsapp("order_ready", {"ORDER_NUMBER": record.name})``.
+* **WhatsApp message log** (*Settings > Technical > WhatsApp Messages (LetsBot)*) with delivery status
+  refreshed every 30 minutes, plus a chatter note on each record.
 
 Configuration
 =============
