@@ -314,3 +314,34 @@ Response `data`:
 - Read the result and show `error.message` to the user. Never retry a `4xx` automatically; `5xx` and timeouts may be
   retried with the **same** `idempotency_key`.
 - OTP and other features (e.g. card `t_322cd46e`) reuse `letsbot.api._letsbot_call(action, data)` instead of a new endpoint.
+
+## E. WhatsApp verification codes: `POST <webhook_url>/otp` (connector ≥ 1.2.0)
+
+Logins (second step after the password) and sign-ups on the merchant's Odoo get a verification code by WhatsApp.
+Odoo generates, hashes, expires and counts the attempts of the code (`letsbot.otp`); LetsBot only **delivers** it.
+This is a dedicated endpoint rather than `message.send` (§D) on purpose: the code is never written to the
+outbound message log or the live-chat archive, it has its own per-phone rate limit, and it works with a QR number
+when the merchant has no official number.
+
+Signed exactly like §C (`X-LetsBot-Signature: t=<unix>,v1=<hex>` over the raw body, ±300 s, each signature
+accepted once). Headers `X-LetsBot-Event: odoo.otp` and `X-LetsBot-Delivery: <uuid4>`. Body:
+```json
+{"protocol": 1, "type": "odoo.otp", "phone": "+966534744440", "code": "482913",
+ "purpose": "login|signup", "lang": "ar_001", "ttl_minutes": 5}
+```
+- `phone` is E.164 (Odoo normalises it with the company country first). `code` is 4–8 digits. `ttl_minutes` 1–30.
+
+LetsBot side (merchant page **Odoo › WhatsApp login codes**, `/panel/v2/odoo/otp`, OFF by default):
+1. the switch is off → `403 {"sent": false, "error": "otp_disabled"}`;
+2. per phone 5 codes / 10 min and per connection 120 / hour → `429 rate_limited`;
+3. official number → the chosen APPROVED **AUTHENTICATION** template (code in the body + copy-code button),
+   else `409 no_template`;
+4. no official number + the merchant allowed it → plain text from the QR number (not archived in live chat);
+5. otherwise `409 no_channel`. A failed send → `502 send_failed`.
+
+Success: `200 {"sent": true, "via": "template|qr"}`. Bad body `422 invalid`, bad signature/replay `401 unauthorized`,
+unknown token / not module-paired `410 gone`.
+
+Odoo side: Settings › LetsBot WhatsApp › WhatsApp verification codes (master switch + logins + sign-ups +
+"let users in with the password if WhatsApp is unreachable", default off = fail closed). Sign-up verification lives
+in the auto-installed bridge `letsbot_connector_signup` (depends on `auth_signup`).

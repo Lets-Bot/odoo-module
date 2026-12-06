@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="letsbot_message_log_view_list" model="ir.ui.view">
+        <field name="name">letsbot.message.log.@@LIST@@</field>
+        <field name="model">letsbot.message.log</field>
+        <field name="arch" type="xml">
+            <@@LIST@@ create="false" edit="false" decoration-danger="status == 'failed'" decoration-muted="status == 'skipped'">
+                <field name="create_date" string="Date"/>
+                <field name="record_name"/>
+                <field name="res_model" optional="hide"/>
+                <field name="recipient_name"/>
+                <field name="phone" optional="show"/>
+                <field name="template_slug"/>
+                <field name="language" optional="hide"/>
+                <field name="status" widget="badge" decoration-success="status in ('sent', 'delivered', 'read')"
+                       decoration-info="status in ('pending', 'queued')" decoration-danger="status == 'failed'"
+                       decoration-muted="status == 'skipped'"/>
+                <field name="reason" optional="show"/>
+                <field name="origin" optional="hide"/>
+                <field name="user_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </@@LIST@@>
+        </field>
+    </record>
+
+    <record id="letsbot_message_log_view_form" model="ir.ui.view">
+        <field name="name">letsbot.message.log.form</field>
+        <field name="model">letsbot.message.log</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false">
+                <header>
+                    <button name="action_retry" type="object" string="Retry" groups="base.group_system" attrs="{'invisible': [('status', '!=', 'failed')]}"/>
+                    <button name="action_open_record" type="object" string="Open Document" class="btn-secondary" attrs="{'invisible': [('res_id', '=', False)]}"/>
+                    <field name="status" widget="statusbar" statusbar_visible="pending,sent,delivered,read"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="record_name"/>
+                            <field name="res_model"/>
+                            <field name="res_id"/>
+                            <field name="partner_id"/>
+                            <field name="recipient_name"/>
+                            <field name="phone"/>
+                        </group>
+                        <group>
+                            <field name="template_slug"/>
+                            <field name="language"/>
+                            <field name="report_id"/>
+                            <field name="reason"/>
+                            <field name="error_message" attrs="{'invisible': [('error_message', '=', False)]}"/>
+                            <field name="origin"/>
+                            <field name="user_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="create_date" string="Created"/>
+                            <field name="sent_at"/>
+                            <field name="status_updated_at"/>
+                            <field name="attempts"/>
+                        </group>
+                        <group>
+                            <field name="letsbot_message_id"/>
+                            <field name="letsbot_log_id"/>
+                            <field name="idempotency_key"/>
+                            <field name="channel_id"/>
+                        </group>
+                    </group>
+                    <field name="variables_json"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="letsbot_message_log_view_search" model="ir.ui.view">
+        <field name="name">letsbot.message.log.search</field>
+        <field name="model">letsbot.message.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="record_name"/>
+                <field name="recipient_name"/>
+                <field name="phone"/>
+                <field name="template_slug"/>
+                <field name="partner_id"/>
+                <filter name="filter_sent" string="Sent" domain="[('status', 'in', ('sent', 'queued', 'delivered', 'read'))]"/>
+                <filter name="filter_failed" string="Failed" domain="[('status', '=', 'failed')]"/>
+                <filter name="filter_skipped" string="Skipped" domain="[('status', '=', 'skipped')]"/>
+                <filter name="filter_pending" string="To send" domain="[('status', '=', 'pending')]"/>
+                <separator/>
+                <filter name="filter_mine" string="Sent by me" domain="[('user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_template" string="Template" context="{'group_by': 'template_slug'}"/>
+                    <filter name="group_model" string="Document Model" context="{'group_by': 'res_model'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_letsbot_message_log" model="ir.actions.act_window">
+        <field name="name">WhatsApp Messages (LetsBot)</field>
+        <field name="res_model">letsbot.message.log</field>
+        <field name="view_mode">@@LIST@@,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No WhatsApp message sent from Odoo yet</p>
+            <p>Use the <b>Send WhatsApp (LetsBot)</b> action on a contact, order or invoice, or an automation rule.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_letsbot_message_log"
+              name="WhatsApp Messages (LetsBot)"
+              parent="base.menu_custom"
+              action="action_letsbot_message_log"
+              groups="base.group_system"
+              sequence="91"/>
+</odoo>

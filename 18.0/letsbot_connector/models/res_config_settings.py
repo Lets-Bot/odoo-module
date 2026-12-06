@@ -42,6 +42,23 @@ class ResConfigSettings(models.TransientModel):
     letsbot_watch_picking = fields.Boolean("Deliveries", groups="base.group_system")
     letsbot_watch_lead = fields.Boolean("CRM Leads", groups="base.group_system")
     letsbot_watch_product = fields.Boolean("Products", groups="base.group_system")
+    # WhatsApp verification codes (LETSBOT-CONTRACT.md §D), all off by default
+    letsbot_otp_enabled = fields.Boolean(
+        "WhatsApp verification codes", config_parameter=P + "otp_enabled", groups="base.group_system",
+        help="Send login and sign-up verification codes by WhatsApp through LetsBot.")
+    letsbot_otp_login = fields.Boolean(
+        "Login (2-step) codes", config_parameter=P + "otp_login", groups="base.group_system",
+        help="Users with a mobile number confirm each login with a WhatsApp code. Users with an "
+             "authenticator app (2FA) keep using it; the default administrator is never asked.")
+    letsbot_otp_signup = fields.Boolean(
+        "Sign-up phone verification", config_parameter=P + "otp_signup", groups="base.group_system",
+        help="New customers confirm their mobile number with a WhatsApp code before the account is "
+             "created (needs the sign-up feature: Settings > Permissions > Customer Account).")
+    letsbot_otp_fail_open = fields.Boolean(
+        "Allow password-only login when WhatsApp is unavailable", config_parameter=P + "otp_fail_open",
+        groups="base.group_system",
+        help="Off (recommended): when LetsBot cannot send the code, the login stops with a message. "
+             "On: the user logs in with the password only.")
 
     @api.depends("company_id")
     def _compute_letsbot_info(self):

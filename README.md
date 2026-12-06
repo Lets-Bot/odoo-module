@@ -30,6 +30,12 @@ SUBMISSION.md                 ← Apps Store checklist
   settings save and by cron), the server action type `letsbot_whatsapp` for automation rules,
   `mail.thread.letsbot_send_whatsapp()` for code, and the `letsbot.message.log` outbox/log (cron sends queued rows
   after commit, retries 5xx/timeouts with the same idempotency key, refreshes delivery status every 30 min).
+- **WhatsApp verification codes** (1.2.0, contract §E): Odoo generates and checks the code (`letsbot.otp`, hashed,
+  expiring, attempt-limited); LetsBot delivers it (`POST <webhook_url>/otp`). Login = a second step after the password
+  (`/web/login/letsbot-otp`, same partial session as `auth_totp`; never replaces another 2FA). Sign-up = phone field +
+  code step, in the auto-installed bridge `letsbot_connector_signup` (depends on `auth_signup`). OFF by default on both
+  sides; fail closed unless the admin allows password-only when WhatsApp is unreachable.
+- **16.0 series**: rendered from the same source with `_series/16.0/` overlays (pre-17 settings layout, `attrs`).
 
 Version differences: the Python code is identical across series. The API-key expiry column (17 has none) and the `res.users`
 group field (`groups_id` vs 19's `group_ids`) are detected at runtime. The XML differs only in `tree`/`list` and the cron's

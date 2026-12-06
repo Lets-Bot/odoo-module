@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Second login step (WhatsApp code), same layout as auth_totp's form. -->
+    <template id="letsbot_otp_login_form" name="LetsBot WhatsApp Verification">
+        <t t-call="web.login_layout">
+            <t t-set="disable_footer">1</t>
+            <div class="oe_login_form">
+                <h5 class="card-title">WhatsApp verification</h5>
+                <form method="POST" action="">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="redirect" t-att-value="redirect"/>
+                    <div class="mb-2 mt-2 text-muted">
+                        <t t-if="phone_hint">We sent a verification code by WhatsApp to the number ending in <strong dir="ltr" t-esc="phone_hint"/>.</t>
+                        <t t-else="">We send a verification code to your mobile number by WhatsApp.</t>
+                    </div>
+                    <p class="alert alert-success" t-if="info == 'sent' and not error" role="status">
+                        Code sent. It is valid for a few minutes.
+                    </p>
+                    <p class="alert alert-danger" t-if="error" role="alert">
+                        <t t-esc="error"/>
+                    </p>
+                    <div class="mb-3" t-if="can_verify">
+                        <label class="fw-bold" for="otp_code">Verification code</label>
+                        <input id="otp_code" name="otp_code" class="form-control mb-2" dir="ltr"
+                               autocomplete="one-time-code" inputmode="numeric" autofocus="autofocus"
+                               t-att-maxlength="code_length" pattern="[0-9 ]*" placeholder="e.g. 123456"/>
+                    </div>
+                    <div class="text-center py-2 border-top">
+                        <div class="clearfix oe_login_buttons text-center d-grid mb-1">
+                            <button t-if="can_verify" type="submit" class="btn btn-primary">Verify and log in</button>
+                            <button type="submit" name="resend" value="1" class="btn btn-link btn-sm">Send a new code</button>
+                        </div>
+                    </div>
+                </form>
+                <form method="POST" action="/web/session/logout">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="w-100 text-center">
+                        <button type="submit" class="btn btn-link btn-sm mb-2">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+</odoo>

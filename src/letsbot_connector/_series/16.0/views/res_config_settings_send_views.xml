@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 16.0 only (build.py overlay): pre-17 settings layout (o_setting_box) and attrs="{...}" modifiers. -->
+<odoo>
+    <record id="res_config_settings_view_form_send" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.letsbot.send</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="letsbot_connector.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='letsbot_events']" position="after">
+                <div class="col-12 col-lg-6 o_setting_box" id="letsbot_send"
+                     attrs="{'invisible': [('letsbot_status', '!=', 'connected')]}">
+                    <div class="o_setting_right_pane">
+                        <span class="o_form_label">Send WhatsApp from Odoo</span>
+                        <div class="text-muted">Send LetsBot WhatsApp templates (with the PDF) from contacts, orders, invoices and more, manually or from automation rules.</div>
+                        <div class="mt8">
+                            <span class="o_form_label">Send from Odoo: </span>
+                            <field name="letsbot_send_state" readonly="1" widget="badge"
+                                   decoration-success="letsbot_send_state == 'enabled'"
+                                   decoration-warning="letsbot_send_state == 'disabled'"/>
+                        </div>
+                        <div class="text-muted mt4" attrs="{'invisible': [('letsbot_send_state', '!=', 'disabled')]}">
+                            Turn it on in LetsBot → Odoo → Settings → Send from Odoo.
+                        </div>
+                        <div class="mt8">
+                            <button name="action_letsbot_open_messages" type="object" class="btn-link" icon="fa-arrow-right">
+                                <field name="letsbot_message_count" readonly="1" class="oe_inline"/>
+                                <span> WhatsApp messages</span>
+                            </button>
+                        </div>
+                        <div>
+                            <button name="action_letsbot_refresh_send" type="object" class="btn-link" icon="fa-refresh"
+                                    string="Refresh send buttons"/>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
