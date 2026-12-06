@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 16.0 only (build.py overlay): pre-17 settings layout and attrs="{...}" modifiers. -->
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.letsbot</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('settings')]" position="inside">
+                <div class="app_settings_block" data-string="LetsBot WhatsApp" string="LetsBot WhatsApp"
+                     data-key="letsbot_connector" groups="base.group_system">
+                    <h2>LetsBot WhatsApp</h2>
+                    <div class="row mt16 o_settings_container" name="letsbot_connection_block">
+                        <div class="col-12 col-lg-6 o_setting_box" id="letsbot_connection">
+                            <div class="o_setting_right_pane">
+                                <span class="o_form_label">Connection</span>
+                                <div class="text-muted">Pair this database with your LetsBot workspace. No API key to copy: Odoo hands a dedicated key to LetsBot securely.</div>
+                                <div class="mt8">
+                                    <field name="letsbot_status" readonly="1" widget="badge"
+                                           decoration-success="letsbot_status == 'connected'"
+                                           decoration-warning="letsbot_status == 'pending'"
+                                           decoration-danger="letsbot_status == 'revoked'"/>
+                                </div>
+                                <div class="mt8" attrs="{'invisible': [('letsbot_account_label', '=', False)]}">
+                                    <span class="o_form_label">Workspace: </span>
+                                    <field name="letsbot_account_label" readonly="1" class="oe_inline"/>
+                                </div>
+                                <div class="mt8" attrs="{'invisible': [('letsbot_last_ping', '=', False)]}">
+                                    <span class="o_form_label">Last contact: </span>
+                                    <field name="letsbot_last_ping" readonly="1" class="oe_inline"/>
+                                </div>
+                                <div class="mt8 text-danger" attrs="{'invisible': [('letsbot_last_error', '=', False)]}">
+                                    <field name="letsbot_last_error" readonly="1"/>
+                                </div>
+                                <div class="mt16">
+                                    <button name="action_letsbot_connect" type="object" class="btn-primary"
+                                            string="Connect to LetsBot" icon="fa-whatsapp"
+                                            attrs="{'invisible': [('letsbot_status', '=', 'connected')]}"/>
+                                    <button name="action_letsbot_connect" type="object" class="btn-secondary"
+                                            string="Reconnect" attrs="{'invisible': [('letsbot_status', '!=', 'connected')]}"/>
+                                    <button name="action_letsbot_test" type="object" class="btn-link"
+                                            string="Send test event" attrs="{'invisible': [('letsbot_status', '!=', 'connected')]}"/>
+                                    <button name="action_letsbot_disconnect" type="object" class="btn-link text-danger"
+                                            string="Disconnect" attrs="{'invisible': [('letsbot_status', 'not in', ('connected', 'pending', 'revoked'))]}"
+                                            confirm="Disconnect LetsBot? The LetsBot API key will be revoked and webhooks stop immediately."/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6 o_setting_box" id="letsbot_events">
+                            <div class="o_setting_right_pane">
+                                <span class="o_form_label">Real-time updates</span>
+                                <div class="text-muted">LetsBot is notified (record id + status only) when these documents change, then re-reads them through the API.</div>
+                                <div class="mt8">
+                                    <div><field name="letsbot_watch_sale" class="oe_inline"/> <label for="letsbot_watch_sale"/></div>
+                                    <div><field name="letsbot_watch_invoice" class="oe_inline"/> <label for="letsbot_watch_invoice"/></div>
+                                    <div><field name="letsbot_watch_picking" class="oe_inline"/> <label for="letsbot_watch_picking"/></div>
+                                    <div><field name="letsbot_watch_lead" class="oe_inline"/> <label for="letsbot_watch_lead"/></div>
+                                    <div><field name="letsbot_watch_product" class="oe_inline"/> <label for="letsbot_watch_product"/></div>
+                                </div>
+                                <div class="mt8">
+                                    <button name="action_letsbot_open_queue" type="object" class="btn-link" icon="fa-arrow-right">
+                                        <field name="letsbot_queue_pending" readonly="1" class="oe_inline"/>
+                                        <span> pending webhook events</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6 o_setting_box" id="letsbot_otp">
+                            <div class="o_setting_left_pane">
+                                <field name="letsbot_otp_enabled"/>
+                            </div>
+                            <div class="o_setting_right_pane">
+                                <label for="letsbot_otp_enabled"/>
+                                <div class="text-muted">Login and sign-up codes are delivered by WhatsApp from your LetsBot number.</div>
+                                <div class="mt8" attrs="{'invisible': [('letsbot_otp_enabled', '=', False)]}">
+                                    <div><field name="letsbot_otp_login" class="oe_inline"/> <label for="letsbot_otp_login"/></div>
+                                    <div><field name="letsbot_otp_signup" class="oe_inline"/> <label for="letsbot_otp_signup"/></div>
+                                    <div><field name="letsbot_otp_fail_open" class="oe_inline"/> <label for="letsbot_otp_fail_open"/></div>
+                                    <div class="text-muted mt8">
+                                        Also turn it on in LetsBot → Odoo → WhatsApp login codes, and pick an approved authentication template there.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6 o_setting_box" id="letsbot_advanced">
+                            <div class="o_setting_right_pane">
+                                <span class="o_form_label">Advanced</span>
+                                <div class="text-muted">Defaults work for most companies.</div>
+                                <div class="row mt8">
+                                    <label for="letsbot_user_id" class="col-lg-4 o_light_label"/>
+                                    <field name="letsbot_user_id" class="col-lg-8" options="{'no_create': True}"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="letsbot_key_days" class="col-lg-4 o_light_label"/>
+                                    <field name="letsbot_key_days" class="col-lg-8"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="letsbot_connect_url" class="col-lg-4 o_light_label"/>
+                                    <field name="letsbot_connect_url" class="col-lg-8"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
