@@ -58,6 +58,18 @@
                                 </button>
                             </div>
                         </setting>
+                        <setting id="letsbot_otp" string="WhatsApp verification codes"
+                                 help="Login and sign-up codes are delivered by WhatsApp from your LetsBot number.">
+                            <field name="letsbot_otp_enabled"/>
+                            <div class="mt8" invisible="not letsbot_otp_enabled">
+                                <div><field name="letsbot_otp_login" class="oe_inline"/> <label for="letsbot_otp_login"/></div>
+                                <div><field name="letsbot_otp_signup" class="oe_inline"/> <label for="letsbot_otp_signup"/></div>
+                                <div><field name="letsbot_otp_fail_open" class="oe_inline"/> <label for="letsbot_otp_fail_open"/></div>
+                                <div class="text-muted mt8">
+                                    Also turn it on in LetsBot → Odoo → WhatsApp login codes, and pick an approved authentication template there.
+                                </div>
+                            </div>
+                        </setting>
                         <setting id="letsbot_advanced" string="Advanced"
                                  help="Defaults work for most companies.">
                             <div class="row mt8">
