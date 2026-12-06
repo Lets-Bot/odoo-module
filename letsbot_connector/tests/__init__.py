@@ -4,3 +4,6 @@ from . import test_queue_retry
 from . import test_pairing
 from . import test_pairing_rpc
 from . import test_business_models
+from . import test_api_client
+from . import test_send_wizard
+from . import test_server_action
