@@ -7,3 +7,5 @@ from . import test_business_models
 from . import test_api_client
 from . import test_send_wizard
 from . import test_server_action
+from . import test_otp
+from . import test_otp_login

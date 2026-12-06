@@ -3,7 +3,7 @@
     "name": "LetsBot WhatsApp AI Inbox",
     "summary": "AI agent and omnichannel inbox powered by your Odoo data: "
                "WhatsApp, Instagram, Messenger, Telegram and email.",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.2.0",
     "category": "Sales",
     "author": "LetsBot",
     "website": "https://letsbot.net",
@@ -24,6 +24,7 @@
         "views/letsbot_send_views.xml",
         "views/ir_actions_server_views.xml",
         "views/res_config_settings_send_views.xml",
+        "views/letsbot_otp_templates.xml",
     ],
     "post_init_hook": "post_init_hook",
     "images": ["static/description/letsbot_cover.png"],

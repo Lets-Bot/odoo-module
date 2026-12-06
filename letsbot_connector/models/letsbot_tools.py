@@ -114,3 +114,51 @@ def same_site(url, reference_url):
 
 def hash_token(value):
     return hashlib.sha256((value or "").encode("utf-8")).hexdigest()
+
+
+# ----------------------------------------------------------------------
+# WhatsApp verification codes (LETSBOT-CONTRACT.md §D)
+# ----------------------------------------------------------------------
+OTP_LENGTH = 6
+OTP_TTL_MINUTES = 5
+OTP_MAX_ATTEMPTS = 5
+OTP_RESEND_COOLDOWN = 60  # seconds between two sends to the same target
+OTP_MAX_SENDS_PER_HOUR = 10  # per phone number, all purposes
+OTP_HTTP_TIMEOUT = 5  # seconds
+OTP_PURPOSES = ("login", "signup")
+
+
+def normalize_phone(raw, country_calling_code=None):
+    """Return ``+<digits>`` (E.164) or None.
+
+    Accepted input: ``+9665…``, ``009665…``, ``9665…`` (already starts with the
+    company's calling code) and national numbers such as ``05…`` / ``5…``,
+    which get the company's calling code. Separators are ignored.
+    """
+    if not raw or not isinstance(raw, str):
+        return None
+    text = raw.strip()
+    plus = text.startswith("+")
+    digits = "".join(ch for ch in text if ch.isdigit())
+    if not digits:
+        return None
+    cc = "".join(ch for ch in str(country_calling_code or "") if ch.isdigit())
+    if plus:
+        number = digits
+    elif digits.startswith("00"):
+        number = digits[2:]
+    elif cc and digits.startswith(cc) and len(digits) >= len(cc) + 8:
+        number = digits
+    elif cc:
+        number = cc + digits.lstrip("0")
+    else:
+        return None
+    if number.startswith("0") or not 8 <= len(number) <= 15:
+        return None
+    return "+" + number
+
+
+def mask_phone(phone):
+    """Last 4 digits only (logs, UI)."""
+    digits = "".join(ch for ch in str(phone or "") if ch.isdigit())
+    return "…" + digits[-4:] if digits else ""
